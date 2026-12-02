@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blend Lab — the portmanteau word game</title>
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<main id="lab" aria-label="Blend Lab word game">
+
+  <!-- ============ START / HOW TO PLAY ============ -->
+  <section id="screen-start" class="screen" aria-label="How to play">
+    <p class="eyebrow">A WORD GAME ABOUT MASHED-UP WORDS</p>
+    <h1 class="title">Blend&nbsp;Lab<svg class="flask" width="52" height="52" viewBox="0 0 64 64" aria-hidden="true"><path d="M26 6h12v4H26zM28 12h8l4 16 12 18a10 10 0 0 1-9 15H21a10 10 0 0 1-9-15l12-18z" fill="#123f3a"/><path d="M24 40h16l3 5a5 5 0 0 1-4.5 7h-13A5 5 0 0 1 21 45z" fill="#f4c95d"/></svg></h1>
+    <p class="tagline">Two words go into the flask. One brand-new word comes out.<br>
+      Your job: name the blend.</p>
+
+    <div class="example" aria-label="Example blend">
+      <span class="word-chip word-a">breakfast</span>
+      <span class="plus" aria-hidden="true">+</span>
+      <span class="word-chip word-b">lunch</span>
+      <span class="arrow" aria-hidden="true">→</span>
+      <span class="word-chip word-answer">brunch</span>
+    </div>
+
+    <ol class="howto">
+      <li><strong>Read the clue.</strong> Each round shows two source words and what the blend means.</li>
+      <li><strong>Type the blended word</strong> and press <kbd>Enter</kbd> or the <strong>Mix it!</strong> button.</li>
+      <li><strong>Beat the clock.</strong> 20 seconds a round, 12 rounds a game. Fast, correct blends earn bonus points — and a streak multiplies them.</li>
+    </ol>
+
+    <div class="rules-row">
+      <span class="rule-pill">✓ Correct: 100 pts + time &amp; streak bonus</span>
+      <span class="rule-pill">✗ Two tries per blend, then the answer is revealed</span>
+      <span class="rule-pill">★ A correct blend shows how the two words fused</span>
+    </div>
+
+    <button id="start-button" class="big-button" type="button">Start blending</button>
+    <p class="best-line">Best score so far: <span id="best-score-start">0</span></p>
+    <p class="fineprint">Keyboard: type your guess, Enter to mix, Enter again for the next blend. Mouse: click Mix it! or Next blend.</p>
+  </section>
+
+  <!-- ============ PLAY ============ -->
+  <section id="screen-play" class="screen" hidden aria-label="Play">
+    <header class="hud">
+      <div class="hud-item"><span class="hud-label">SCORE</span><span id="hud-score" class="hud-value">0</span></div>
+      <div class="hud-item"><span class="hud-label">STREAK</span><span id="hud-streak" class="hud-value">0 🔥</span></div>
+      <div class="hud-item"><span class="hud-label">ROUND</span><span id="hud-round" class="hud-value">1 / 12</span></div>
+      <div class="hud-item hud-best"><span class="hud-label">BEST</span><span id="hud-best" class="hud-value">0</span></div>
+    </header>
+
+    <div class="timer-track" aria-label="Time left this round">
+      <div id="timer-bar" class="timer-bar"></div>
+      <span id="timer-text" class="timer-text">20s</span>
+    </div>
+
+    <div class="round-dots" id="round-dots" aria-label="Round progress"></div>
+
+    <p class="clue-label">THE BLEND MEANS…</p>
+    <p id="clue-text" class="clue-text"></p>
+
+    <div class="source-words" aria-label="The two source words">
+      <span id="source-a" class="word-chip word-a"></span>
+      <span class="plus" aria-hidden="true">+</span>
+      <span id="source-b" class="word-chip word-b"></span>
+      <span class="arrow" aria-hidden="true">→</span>
+      <span class="word-chip word-unknown" aria-hidden="true">?</span>
+    </div>
+
+    <form id="guess-form" autocomplete="off">
+      <label for="guess-input" class="input-label">Type the blended word:</label>
+      <div class="guess-row">
+        <input id="guess-input" type="text" inputmode="text" autocapitalize="off" spellcheck="false"
+               placeholder="your blend…" maxlength="24" aria-label="Your blended word">
+        <button id="mix-button" class="big-button mix-button" type="submit">Mix it!</button>
+      </div>
+    </form>
+
+    <p id="hint-line" class="hint-line" hidden></p>
+
+    <div id="feedback" class="feedback" aria-live="polite" hidden></div>
+
+    <button id="next-button" class="big-button next-button" type="button" hidden>Next blend →</button>
+  </section>
+
+  <!-- ============ END ============ -->
+  <section id="screen-end" class="screen" hidden aria-label="Results">
+    <p class="eyebrow">LAB REPORT — GAME OVER</p>
+    <h1 class="title small-title">Your blends are bottled!</h1>
+
+    <div class="score-hero">
+      <span class="score-hero-label">FINAL SCORE</span>
+      <span id="final-score" class="score-hero-value">0</span>
+      <span id="final-verdict" class="score-hero-verdict"></span>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat"><span id="stat-correct" class="stat-value">0 / 12</span><span class="stat-label">blends correct</span></div>
+      <div class="stat"><span id="stat-accuracy" class="stat-value">0%</span><span class="stat-label">accuracy</span></div>
+      <div class="stat"><span id="stat-streak" class="stat-value">0</span><span class="stat-label">best streak</span></div>
+    </div>
+
+    <h2 class="best-blends-heading">Your best blends</h2>
+    <ul id="best-blends-list" class="best-blends"></ul>
+    <p id="no-blends-note" class="no-blends-note" hidden>No blends bottled this time — the flask is waiting for another try!</p>
+
+    <button id="again-button" class="big-button" type="button">Play again</button>
+    <p class="best-line">Best score so far: <span id="best-score-end">0</span></p>
+  </section>
+
+</main>
+<p id="status" class="visually-hidden" role="status" aria-live="polite"></p>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
